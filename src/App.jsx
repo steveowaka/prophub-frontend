@@ -4,16 +4,21 @@ import Login from './pages/Login'
 import Payments from './pages/Payments'
 import Properties from './pages/Properties'
 import Tenants from './pages/Tenants' 
+import AppLayout from './layouts/AppLayout'
 
 function App() {
 
   return (
      <Routes>
-       <Route path="/" element={<Dashboard />} />
+
       <Route path="/login" element={<Login />} />
-      <Route path="/payments" element={<Payments />} />
-      <Route path="/properties" element={<Properties />} />
-      <Route path="/tenants" element={<Tenants />} />
+        <Route element={<AppLayout />}>
+        <Route path="/" element={<Dashboard />} />
+        <Route path="/payments" element={<Payments />} />
+        <Route path="/properties" element={<Properties />} />
+        <Route path="/tenants" element={<Tenants />} />
+      </Route>
+      
       <Route path="*" element={<h1>Page not found</h1>} />
     </Routes>
   )
