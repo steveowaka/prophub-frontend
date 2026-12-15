@@ -1,15 +1,23 @@
-const styles = {
-  Paid: 'bg-info-bg text-info-text',
-  Pending: 'bg-neutral-bg text-neutral-text',
-  Overdue: 'bg-late-bg text-late-text',
-  Unpaid: 'bg-late-bg text-late-text',
+const tones = {
+  info: 'bg-info-bg text-info-text',
+  late: 'bg-late-bg text-late-text',
+  neutral: 'bg-neutral-bg text-neutral-text',
 }
 
-const fallback = 'bg-neutral-bg text-neutral-text'
+// Which colour each status word gets (must match what the API sends)
+const toneForStatus = {
+  Paid: 'info',
+  Occupied: 'info',
+  Unpaid: 'late',
+  Overdue: 'late',
+  Pending: 'neutral',
+  Vacant: 'neutral',
+}
 
-function StatusBadge({ status }) {
+function StatusBadge({ status, tone }) {
+  const chosenTone = tone ?? toneForStatus[status] ?? 'neutral'
   return (
-    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[13px] font-medium ${styles[status] ?? fallback}`}>
+    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[13px] font-medium whitespace-nowrap ${tones[chosenTone]}`}>
       {status}
     </span>
   )
