@@ -5,6 +5,7 @@ import Payments from './pages/Payments'
 import Properties from './pages/Properties'
 import Tenants from './pages/Tenants'
 import AppLayout from './layouts/AppLayout'
+import ProtectedRoute from './components/ProtectedRoutes'
 
 function App() {
 
@@ -12,11 +13,14 @@ function App() {
     <Routes>
 
       <Route path="/login" element={<Login />} />
-      <Route element={<AppLayout />}>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/payments" element={<Payments />} />
-        <Route path="/properties" element={<Properties />} />
-        <Route path="/tenants" element={<Tenants />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/payments" element={<Payments />} />
+          <Route path="/properties" element={<Properties />} />
+          <Route path="/tenants" element={<Tenants />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<h1>Page not found</h1>} />
