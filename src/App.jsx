@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router'
 import Dashboard from './pages/Dashboard'
 import Login from './pages/Login'
+import Register from './pages/Register'
 import Payments from './pages/Payments'
 import Properties from './pages/Properties'
 import Tenants from './pages/Tenants'
@@ -13,6 +14,8 @@ function App() {
     <Routes>
 
       <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Register />} />
+       <Route path="/register" element={<Register />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
