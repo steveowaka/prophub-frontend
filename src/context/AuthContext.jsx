@@ -14,10 +14,7 @@ export function AuthProvider({ children }) {
 
   // Restore user session on page reload if a token exists
   useEffect(() => {
-    if (!token) {
-      setLoading(false)
-      return
-    }
+    if (!token) return
 
     let isMounted = true
 
@@ -135,6 +132,7 @@ export function AuthProvider({ children }) {
   )
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext)
   if (!context) {
