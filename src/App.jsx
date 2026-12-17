@@ -1,7 +1,6 @@
 import { Routes, Route, Navigate, Outlet } from 'react-router'
 import { useAuth } from './context/AuthContext'
 import Dashboard from './pages/Dashboard'
-import MyHome from './pages/MyHome'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import Payments from './pages/Payments'
@@ -30,7 +29,7 @@ function LandlordOnly() {
   if (loading) return null
 
   if (user?.role === 'tenant') {
-    return <Navigate to="/my-home" replace />
+    return <Navigate to="/tenant-access" replace />
   }
 
   return <Outlet />
@@ -39,13 +38,23 @@ function LandlordOnly() {
 function App() {
   return (
     <Routes>
+
+      <Route
+        path="/tenant-access"
+        element={
+          <div className="p-8 text-center">
+            <h1>Tenant portal unavailable</h1>
+            <p>The tenant portal is unavailable in this version.</p>
+          </div>
+        }
+      />
+
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Register />} />
       <Route path="/register" element={<Register />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<TenantOnly />}>
-          <Route path="/my-home" element={<MyHome />} />
           <Route element={<AppLayout />}>
             <Route path="/home" element={<TenantHome />} />
           </Route>

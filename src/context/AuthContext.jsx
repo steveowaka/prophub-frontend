@@ -7,7 +7,7 @@ const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const TOKEN_KEY = 'prophub_token'
 
 function getRedirectPath(userData) {
-  return userData?.role === 'tenant' ? '/my-home' : '/'
+  return userData?.role === 'tenant' ? '/tenant-access' : '/'
 }
 
 export function AuthProvider({ children }) {

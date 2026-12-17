@@ -32,11 +32,11 @@ test('shows the landlord menu and the landlord name', () => {
   expect(screen.getByText('Landlord')).toBeInTheDocument()
 })
 
-test('shows only My home for a tenant', () => {
+test('shows no navigation links for a tenant', () => {
   useAuth.mockReturnValue({ user: { full_name: 'Grace Wanjiru', role: 'tenant' }, logout })
   renderSidebar()
-  expect(screen.getByRole('link', { name: 'My home' })).toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: 'Properties' })).not.toBeInTheDocument()
+  expect(screen.queryAllByRole('link')).toHaveLength(0)
+  expect(screen.getByText('Grace Wanjiru')).toBeInTheDocument()
   expect(screen.getByText('Tenant')).toBeInTheDocument()
 })
 
