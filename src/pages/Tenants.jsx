@@ -27,7 +27,16 @@ function formatPhone(phone) {
 const thisMonth = new Date().toLocaleDateString('en-US', { month: 'long' })
 
 const columns = [
-  { key: 'full_name', header: 'Name' },
+  { key: 'full_name', header: 'Name',
+    render: (row) => (
+      <div className="flex items-center gap-2">
+        {row.full_name}
+        {row.planned_move_out && !row.move_out_date && (
+          <StatusBadge status={`Moving out ${formatDate(row.planned_move_out)}`} tone="late" />
+        )}
+      </div>
+    ),
+  },
   { key: 'phone', header: 'Phone', render: (row) => formatPhone(row.phone) },
   { key: 'unit', header: 'Unit', render: (row) => `${row.property_name.split(' ')[0]} · ${row.unit_number}` },
   { key: 'move_in_date', header: 'Moved in', render: (row) => formatDate(row.move_in_date) },
@@ -136,7 +145,7 @@ function Tenants() {
       ),
   }  
 
-  return (
+   return (
     <div>
       <PageHeader
         title="Tenants"
@@ -171,7 +180,7 @@ function Tenants() {
             />
           </div>
           <Table
-            columns={columns}
+            columns={[...columns, moveOutColumn]}
             rows={tenants}
             getRowKey={(row) => row.id}
             emptyMessage={search ? 'No tenants match your search.' : 'No tenants yet. Click "Add tenant" to add one.'}
@@ -185,6 +194,10 @@ function Tenants() {
           </div>
         )}
       </div>
+
+      {movingOut && (
+        <MoveOutModal tenant={movingOut} onConfirm={handleMoveOut} onClose={() => setMovingOut(null)} />
+      )}
     </div>
   )
 }
