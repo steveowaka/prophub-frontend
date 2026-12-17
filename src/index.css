@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  /* Sidebar / brand */
+  --color-navy-900: #0f1e3d;
+  --color-navy-800: #172848;
+  --color-navy-700: #1c2f57;
+  --color-primary: #1f3a7a;
+  --color-sky: #8db4f7;
+  --color-on-dark: #ffffff;
+  --color-on-dark-muted: #d3dcec;
+
+  /* Page and text */
+  --color-bg: #f5f6f3;
+  --color-surface: #ffffff;
+  --color-text: #15201b;
+  --color-muted: #5b665f;
+  --color-placeholder: #8a938c;
+
+  /* Borders */
+  --color-border: #e3e6e0;
+  --color-input-border: #cdd3cc;
+  --color-row-border: #eef0ec;
+
+  /* Status badges */
+  --color-info-bg: #e5ebf6;
+  --color-info-text: #1f3a7a;
+  --color-late-bg: #fdf0e6;
+  --color-late-text: #b4460b;
+  --color-neutral-bg: #f2f3f0;
+  --color-neutral-text: #4a554e;
+  --color-danger: #b42318;
+
+  /* Fonts */
+  --font-sans: "Inter", sans-serif;
+  --font-heading: "Space Grotesk", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-text font-sans;
+  }
+}
