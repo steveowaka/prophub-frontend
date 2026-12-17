@@ -8,7 +8,7 @@ import Input from '../components/ui/Input'
 import Button from '../components/ui/Button'
 
 function Login() {
-  const { login, loginWithGoogle, isAuthenticated, loading } = useAuth()
+  const { user, login, loginWithGoogle, isAuthenticated, loading } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -17,7 +17,7 @@ function Login() {
   const [submitting, setSubmitting] = useState(false)
 
   if (!loading && isAuthenticated) {
-    return <Navigate to="/" replace />
+    return <Navigate to={user?.role === 'tenant' ? '/my-home' : '/'} replace />
   }
 
   function validate() {
@@ -77,7 +77,7 @@ function Login() {
             <Home size={22} />
           </div>
           <h1 className="font-heading text-2xl font-medium text-text">PropHub</h1>
-          <p className="text-sm text-muted">Sign in to manage your properties</p>
+          <p className="text-sm text-muted">Sign in to your PropHub account</p>
         </div>
 
         <Card className="p-6">
@@ -96,7 +96,7 @@ function Login() {
               type="email"
               name="email"
               autoComplete="email"
-              placeholder="landlord@example.com"
+              placeholder="you@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               error={fieldErrors.email}

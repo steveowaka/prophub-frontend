@@ -9,8 +9,8 @@ import Table from '../components/ui/Table'
 import StatusBadge from '../components/ui/StatusBadge'
 import AddTenantForm from '../components/tenants/AddTenantForm'
 import MoveOutModal from '../components/tenants/MoveOutModal'
+import { apiGet, apiPost, apiPut } from '../services/api'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
 function formatDate(value) {
   return new Date(value + 'T00:00:00').toLocaleDateString('en-GB', {
@@ -27,12 +27,21 @@ function formatPhone(phone) {
 const thisMonth = new Date().toLocaleDateString('en-US', { month: 'long' })
 
 const columns = [
-  { key: 'full_name', header: 'Name',
+  {
+    key: 'full_name',
+    header: 'Name',
     render: (row) => (
-      <div className="flex items-center gap-2">
-        {row.full_name}
+      <div className="flex flex-col items-start gap-1">
+        <span>{row.full_name}</span>
         {row.planned_move_out && !row.move_out_date && (
-          <StatusBadge status={`Moving out ${formatDate(row.planned_move_out)}`} tone="late" />
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={`Moving out ${formatDate(row.planned_move_out)}`} tone="late" />
+            {row.notice_given_on && (
+              <span className="text-xs text-muted">
+                Notice given {formatDate(row.notice_given_on)}
+              </span>
+            )}
+          </div>
         )}
       </div>
     ),
@@ -62,11 +71,8 @@ function Tenants() {
   useEffect(() => {
     async function loadTenants() {
       try {
-        const res = await fetch(`${API_URL}/tenants/?search=${encodeURIComponent(search)}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        })
-        if (!res.ok) throw new Error('Could not load tenants')
-        setTenants(await res.json())
+        const data = await apiGet(`/tenants/?search=${encodeURIComponent(search)}`, token)
+        setTenants(data)
       } catch (err) {
         setError(err.message)
       }
@@ -78,13 +84,10 @@ function Tenants() {
   useEffect(() => {
     async function loadVacantUnits() {
       try {
-        const headers = { Authorization: `Bearer ${token}` }
-        const unitsRes = await fetch(`${API_URL}/units/vacant`, { headers })
-        const propertiesRes = await fetch(`${API_URL}/properties/`, { headers })
-        if (!unitsRes.ok || !propertiesRes.ok) throw new Error('Could not load vacant units')
-
-        const units = await unitsRes.json()
-        const properties = await propertiesRes.json()
+        const [units, properties] = await Promise.all([
+          apiGet('/units/vacant', token),
+          apiGet('/properties/', token),
+        ])
 
         const options = units.map((unit) => {
           const property = properties.find((p) => p.id === unit.property_id)
@@ -102,30 +105,14 @@ function Tenants() {
   }, [token, reload])
 
   async function handleAddTenant(tenantData) {
-    const res = await fetch(`${API_URL}/tenants/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify(tenantData),
-    })
-    const data = await res.json()
-    if (!res.ok) {
-      throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check the details and try again')
-    }
+    await apiPost('/tenants/', tenantData, token)
 
     setShowForm(false)
     setReload(reload + 1)
   }
 
   async function handleMoveOut(tenantId, moveOutDate) {
-    const res = await fetch(`${API_URL}/tenants/${tenantId}/move-out`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ move_out_date: moveOutDate }),
-    })
-    const data = await res.json()
-    if (!res.ok) {
-      throw new Error(typeof data.detail === 'string' ? data.detail : 'Could not move out this tenant')
-    }
+    await apiPut(`/tenants/${tenantId}/move-out`, { move_out_date: moveOutDate }, token)
 
     setMovingOut(null)
     setReload(reload + 1)

@@ -25,7 +25,7 @@ function nextMonthName(value) {
 }
 
 function MoveOutModal({ tenant, onConfirm, onClose }) {
-    const [moveOutDate, setMoveOutDate] = useState(endOfThisMonth())
+    const [moveOutDate, setMoveOutDate] = useState(tenant.planned_move_out || endOfThisMonth())
     const [error, setError] = useState('')
     const [submitting, setSubmitting] = useState(false)
     const firstName = tenant.full_name.split(' ')[0]
@@ -62,7 +62,21 @@ function MoveOutModal({ tenant, onConfirm, onClose }) {
                     </Button>
                 </>
             }
-        >
+        >   
+
+
+            {tenant.planned_move_out && (
+                <div className="mb-3 rounded-lg border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900">
+                    <p className="font-medium">
+                        Tenant requested move-out on {formatDate(tenant.planned_move_out)}
+                    </p>
+                    {tenant.notice_given_on && (
+                        <p className="mt-0.5 text-xs text-yellow-800">
+                            Notice sent on {formatDate(tenant.notice_given_on)}
+                        </p>
+                    )}
+                </div>
+            )}
             <Input
                 label="Move-out date"
                 type="date"

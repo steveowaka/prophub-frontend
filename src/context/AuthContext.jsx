@@ -6,6 +6,10 @@ const AuthContext = createContext(null)
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 const TOKEN_KEY = 'prophub_token'
 
+function getRedirectPath(userData) {
+  return userData?.role === 'tenant' ? '/my-home' : '/'
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY))
@@ -72,14 +76,14 @@ export function AuthProvider({ children }) {
     }
 
     saveSession(data)
-    navigate('/')
+    navigate(getRedirectPath(data.user))
   }
 
-  async function register(fullName, email, password) {
+  async function register(fullName, email, password, role = 'landlord') {
     const res = await fetch(`${API_URL}/auth/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ full_name: fullName, email, password }),
+      body: JSON.stringify({ full_name: fullName, email, password, role }),
     })
 
     const data = await res.json()
@@ -88,7 +92,7 @@ export function AuthProvider({ children }) {
     }
 
     saveSession(data)
-    navigate('/')
+    navigate(getRedirectPath(data.user))
   }
 
   async function loginWithGoogle(credential) {
@@ -104,7 +108,7 @@ export function AuthProvider({ children }) {
     }
 
     saveSession(data)
-    navigate('/')
+    navigate(getRedirectPath(data.user))
   }
 
   function logout() {
