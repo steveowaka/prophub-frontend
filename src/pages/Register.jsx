@@ -8,8 +8,9 @@ import Input from '../components/ui/Input'
 import Button from '../components/ui/Button'
 
 function Register() {
-  const { register, loginWithGoogle, isAuthenticated, loading } = useAuth()
+  const { user, register, loginWithGoogle, isAuthenticated, loading } = useAuth()
 
+  const [role, setRole] = useState('landlord')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -19,9 +20,8 @@ function Register() {
   const [submitting, setSubmitting] = useState(false)
 
   if (!loading && isAuthenticated) {
-    return <Navigate to="/" replace />
+  return <Navigate to={user?.role === 'tenant' ? '/home' : '/'} replace />
   }
-
   function validate() {
     const errors = {}
     if (!fullName.trim()) {
@@ -53,7 +53,7 @@ function Register() {
 
     setSubmitting(true)
     try {
-      await register(fullName.trim(), email.trim(), password)
+      await register(fullName.trim(), email.trim(), password, role)
     } catch (err) {
       setServerError(err.message || 'Registration failed')
     } finally {
@@ -87,7 +87,11 @@ function Register() {
             <Home size={22} />
           </div>
           <h1 className="font-heading text-2xl font-medium text-text">Create your account</h1>
-          <p className="text-sm text-muted">Start managing your rentals on PropHub</p>
+          <p className="text-sm text-muted">
+            {role === 'tenant'
+              ? 'Use the email your landlord added to your profile'
+              : 'Start managing your rentals on PropHub'}
+          </p>
         </div>
 
         <Card className="p-6">
@@ -101,12 +105,43 @@ function Register() {
               </div>
             )}
 
+            {/* Role Toggle */}
+            <div>
+              <label className="mb-1.5 block text-sm font-medium text-text">I am a</label>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setRole('landlord')}
+                  aria-pressed={role === 'landlord'}
+                  className={`cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition ${
+                    role === 'landlord'
+                      ? 'border-navy-900 bg-navy-900 text-white'
+                      : 'border-border bg-white text-text hover:bg-bg'
+                  }`}
+                >
+                  Landlord
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRole('tenant')}
+                  aria-pressed={role === 'tenant'}
+                  className={`cursor-pointer rounded-lg border px-4 py-2 text-sm font-medium transition ${
+                    role === 'tenant'
+                      ? 'border-navy-900 bg-navy-900 text-white'
+                      : 'border-border bg-white text-text hover:bg-bg'
+                  }`}
+                >
+                  Tenant
+                </button>
+              </div>
+            </div>
+
             <Input
               label="Full name"
               type="text"
               name="fullName"
               autoComplete="name"
-              placeholder="Jane Doe"
+              placeholder={role === 'tenant' ? 'Grace Wanjiru' : 'Jane Doe'}
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               error={fieldErrors.fullName}
@@ -117,7 +152,7 @@ function Register() {
               type="email"
               name="email"
               autoComplete="email"
-              placeholder="landlord@example.com"
+              placeholder={role === 'tenant' ? 'tenant@example.com' : 'landlord@example.com'}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               error={fieldErrors.email}
