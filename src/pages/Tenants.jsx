@@ -45,8 +45,10 @@ function Tenants() {
   const [search, setSearch] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [error, setError] = useState('')
-  const [reload, setReload] = useState(0) 
+  const [reload, setReload] = useState(0) // add 1 to this to load the lists again
 
+  // Load the tenants. Runs again when the search text changes or after saving.
+  useEffect(() => {
     async function loadTenants() {
       try {
         const res = await fetch(`${API_URL}/tenants/?search=${encodeURIComponent(search)}`, {
@@ -59,8 +61,9 @@ function Tenants() {
       }
     }
     loadTenants()
-  }, [search, token, reload]}
+  }, [search, token, reload])
 
+  // Load the vacant units for the dropdown, e.g. "Sunrise Apartments · A4 · KES 15,000"
   useEffect(() => {
     async function loadVacantUnits() {
       try {
@@ -87,6 +90,7 @@ function Tenants() {
     loadVacantUnits()
   }, [token, reload])
 
+  // Called by the Add tenant form when the landlord clicks "Save tenant"
   async function handleAddTenant(tenantData) {
     const res = await fetch(`${API_URL}/tenants/`, {
       method: 'POST',
