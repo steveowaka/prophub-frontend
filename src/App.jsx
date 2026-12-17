@@ -7,24 +7,32 @@ import Payments from './pages/Payments'
 import Properties from './pages/Properties'
 import Tenants from './pages/Tenants'
 import Maintenance from './pages/Maintenance'
+import MyHome from './pages/MyHome'
+import TenantHome from './pages/TenantHome'
 import AppLayout from './layouts/AppLayout'
 import ProtectedRoute from './components/ProtectedRoutes'
 
 function TenantOnly() {
   const { user, loading } = useAuth()
+
   if (loading) return null
+
   if (user?.role !== 'tenant') {
     return <Navigate to="/" replace />
   }
+
   return <Outlet />
 }
 
 function LandlordOnly() {
   const { user, loading } = useAuth()
+
   if (loading) return null
+
   if (user?.role === 'tenant') {
     return <Navigate to="/tenant-access" replace />
   }
+
   return <Outlet />
 }
 
@@ -48,6 +56,10 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<TenantOnly />}>
+          <Route path="/my-home" element={<MyHome />} />
+          <Route element={<AppLayout />}>
+            <Route path="/home" element={<TenantHome />} />
+          </Route>
         </Route>
 
         <Route element={<LandlordOnly />}>
