@@ -20,7 +20,7 @@ function Register() {
   const [submitting, setSubmitting] = useState(false)
 
   if (!loading && isAuthenticated) {
-  return <Navigate to={user?.role === 'tenant' ? '/home' : '/'} replace />
+  return <Navigate to={user?.role === 'tenant' ? '/my-home' : '/'} replace />
   }
   function validate() {
     const errors = {}
