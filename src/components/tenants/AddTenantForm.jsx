@@ -68,6 +68,7 @@ function AddTenantForm({ vacantUnits, onSave, onCancel }) {
       await onSave({
         full_name: form.fullName.trim(),
         phone: form.phone.replace(/\s/g, ''),
+        email: form.email.trim().toLowerCase(),
         id_number: form.idNumber.trim(),
         unit_id: Number(form.unitId),
         move_in_date: form.moveInDate,
