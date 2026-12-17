@@ -7,7 +7,6 @@ import Payments from './pages/Payments'
 import Properties from './pages/Properties'
 import Tenants from './pages/Tenants'
 import Maintenance from './pages/Maintenance'
-import MyHome from './pages/MyHome'
 import TenantHome from './pages/TenantHome'
 import AppLayout from './layouts/AppLayout'
 import ProtectedRoute from './components/ProtectedRoutes'
@@ -56,7 +55,6 @@ function App() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<TenantOnly />}>
-          <Route path="/my-home" element={<MyHome />} />
           <Route element={<AppLayout />}>
             <Route path="/home" element={<TenantHome />} />
           </Route>
