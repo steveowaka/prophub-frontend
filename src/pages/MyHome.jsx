@@ -6,7 +6,7 @@ import PayRentButton from '../components/tenants/PayRentButton'
 import MoveOutNoticeCard from '../components/tenants/MoveOutNoticeCard'
 
 function MyHome() {
-  const { user, token } = useAuth()
+  const { user, token, logout } = useAuth()
   const [tenant, setTenant] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -27,11 +27,33 @@ function MyHome() {
   }
 
   if (error) {
-    return <p className="p-6 text-red-600">{error}</p>
+    return (
+      <div className="p-6">
+        <p className="text-red-600">{error}</p>
+        <button
+          type="button"
+          onClick={logout}
+          className="mt-3 cursor-pointer text-sm underline"
+        >
+          Log out
+        </button>
+      </div>
+    )
   }
 
   if (!tenant) {
-    return <p className="p-6">No tenancy information found.</p>
+    return (
+      <div className="p-6">
+        <p>No tenancy information found.</p>
+        <button
+          type="button"
+          onClick={logout}
+          className="mt-3 cursor-pointer text-sm underline"
+        >
+          Log out
+        </button>
+      </div>
+    )
   }
 
   const paid = tenant.rent_status?.toLowerCase() === 'paid'
@@ -40,24 +62,55 @@ function MyHome() {
   })
 
   const amount = Number(tenant.monthly_rent).toLocaleString('en-KE')
+  const displayName = tenant.full_name || user?.full_name || 'User'
+  const initial = displayName.charAt(0).toUpperCase()
   const firstName = tenant.full_name?.split(' ')[0] || user?.full_name || 'Tenant'
 
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <aside className="hidden w-56 flex-col bg-blue-950 p-4 text-white md:flex">
-        <h2 className="mb-6 text-lg font-bold">PropHub</h2>
+      <aside className="hidden w-60 shrink-0 flex-col bg-navy-900 px-4.5 py-7 text-on-dark md:sticky md:top-0 md:flex md:h-screen">
+        <h2 className="mb-8 px-1.5 font-heading text-[22px] font-medium text-on-dark">
+          PropHub
+        </h2>
 
-        <p className="rounded-lg bg-blue-900 p-2">My Home</p>
+        <p className="flex h-11 items-center rounded-lg bg-navy-700 px-4 text-[15px] text-on-dark">
+          My Home
+        </p>
 
-        <div className="mt-auto text-sm">
-          <p>{tenant.full_name}</p>
-          <p className="text-gray-300">
-            Tenant · {tenant.unit_number}
-          </p>
+        <div className="mt-auto flex items-center gap-3 rounded-xl bg-navy-800 p-3">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-on-dark-muted font-semibold text-navy-900">
+            {initial}
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate text-sm font-medium text-on-dark">
+              {displayName}
+            </span>
+            <span className="text-xs text-on-dark-muted">
+              Tenant · {tenant.unit_number}
+            </span>
+            <button
+              type="button"
+              onClick={logout}
+              className="cursor-pointer text-left text-[13px] text-on-dark-muted underline hover:text-on-dark"
+            >
+              Log out
+            </button>
+          </div>
         </div>
       </aside>
 
       <main className="min-w-0 flex-1 p-6">
+        <div className="mb-4 flex items-center justify-between md:hidden">
+          <span className="font-heading text-lg font-medium text-navy-900">PropHub</span>
+          <button
+            type="button"
+            onClick={logout}
+            className="cursor-pointer text-sm underline"
+          >
+            Log out
+          </button>
+        </div>
+
         <h1 className="text-2xl font-bold">
           Welcome home, {firstName}
         </h1>
