@@ -11,7 +11,6 @@ import Maintenance from './pages/Maintenance'
 import TenantHome from './pages/TenantHome'
 import AppLayout from './layouts/AppLayout'
 import ProtectedRoute from './components/ProtectedRoutes'
-import Maintenance from './pages/Maintenance'
 
 function TenantOnly() {
   const { user, loading } = useAuth()
