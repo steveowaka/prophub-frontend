@@ -10,6 +10,7 @@ import Tenants from './pages/Tenants'
 import TenantHome from './pages/TenantHome'
 import AppLayout from './layouts/AppLayout'
 import ProtectedRoute from './components/ProtectedRoutes'
+import Maintenance from './pages/Maintenance'
 
 function TenantOnly() {
   const { user, loading } = useAuth()
@@ -56,6 +57,7 @@ function App() {
             <Route path="/payments" element={<Payments />} />
             <Route path="/properties" element={<Properties />} />
             <Route path="/tenants" element={<Tenants />} />
+            <Route path="/maintenance" element={<Maintenance />} />
           </Route>
         </Route>
       </Route>
