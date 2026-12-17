@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Plus, Building2, MapPin, Pencil } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { apiGet, apiPost } from '../services/api'
+import { apiGet, apiPost, apiPut } from '../services/api'
 import Card from '../components/ui/Card'
 import Table from '../components/ui/Table'
 import StatusBadge from '../components/ui/StatusBadge'
@@ -16,39 +16,60 @@ function Properties() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const [showModal, setShowModal] = useState(false)
+  const [modalType, setModalType] = useState('')
+  const [selectedProperty, setSelectedProperty] = useState(null)
+  const [selectedUnit, setSelectedUnit] = useState(null)
+
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
 
   const [formData, setFormData] = useState({
     name: '',
     location: '',
+    unit_number: '',
+    monthly_rent: '',
   })
 
-  useEffect(() => {
-    async function loadProperties() {
-      try {
-        setLoading(true)
-        setError('')
+  async function loadData() {
+    try {
+      setLoading(true)
+      setError('')
 
-        const [propertyData, unitData] = await Promise.all([
-          apiGet('/properties/', token),
-          apiGet('/units/', token),
-        ])
+      const [propertyData, unitData] = await Promise.all([
+        apiGet('/properties/', token),
+        apiGet('/units/', token),
+      ])
 
-        setProperties(propertyData)
-        setUnits(unitData)
-      } catch (err) {
-        setError(err.message || 'Failed to load properties.')
-      } finally {
-        setLoading(false)
-      }
+      setProperties(propertyData)
+      setUnits(unitData)
+    } catch (err) {
+      setError(err.message || 'Failed to load properties.')
+    } finally {
+      setLoading(false)
     }
+  }
 
+  useEffect(() => {
     if (token) {
-      loadProperties()
+      loadData()
     }
   }, [token])
+
+  function closeModal() {
+    if (saving) return
+
+    setModalType('')
+    setSelectedProperty(null)
+    setSelectedUnit(null)
+    setFormError('')
+
+    setFormData({
+      name: '',
+      location: '',
+      unit_number: '',
+      monthly_rent: '',
+    })
+  }
 
   function handleChange(event) {
     const { name, value } = event.target
@@ -59,37 +80,153 @@ function Properties() {
     }))
   }
 
-  async function handleAddProperty(event) {
+  // Open Add Property form
+  function openAddProperty() {
+    setFormData({
+      name: '',
+      location: '',
+      unit_number: '',
+      monthly_rent: '',
+    })
+
+    setFormError('')
+    setModalType('add-property')
+  }
+
+  // Open Edit Property form
+  function openEditProperty(property) {
+    setSelectedProperty(property)
+
+    setFormData({
+      name: property.name,
+      location: property.location,
+      unit_number: '',
+      monthly_rent: '',
+    })
+
+    setFormError('')
+    setModalType('edit-property')
+  }
+
+  // Open Add Unit form
+  function openAddUnit(property) {
+    setSelectedProperty(property)
+
+    setFormData({
+      name: '',
+      location: '',
+      unit_number: '',
+      monthly_rent: '',
+    })
+
+    setFormError('')
+    setModalType('add-unit')
+  }
+
+  // Open Edit Unit form
+  function openEditUnit(unit) {
+    setSelectedUnit(unit)
+
+    setFormData({
+      name: '',
+      location: '',
+      unit_number: unit.unit_number,
+      monthly_rent: String(unit.monthly_rent),
+    })
+
+    setFormError('')
+    setModalType('edit-unit')
+  }
+
+  // Save form
+  async function handleSubmit(event) {
     event.preventDefault()
 
     try {
       setSaving(true)
       setFormError('')
 
-      const newProperty = await apiPost(
-        '/properties/',
-        {
-          name: formData.name.trim(),
-          location: formData.location.trim(),
-        },
-        token
-      )
+      if (modalType === 'add-property') {
+        const newProperty = await apiPost(
+          '/properties/',
+          {
+            name: formData.name.trim(),
+            location: formData.location.trim(),
+          },
+          token
+        )
 
-      setProperties((previous) => [...previous, newProperty])
+        setProperties((previous) => [...previous, newProperty])
+      }
+
+      if (modalType === 'edit-property') {
+        const updatedProperty = await apiPut(
+          `/properties/${selectedProperty.id}`,
+          {
+            name: formData.name.trim(),
+            location: formData.location.trim(),
+          },
+          token
+        )
+
+        setProperties((previous) =>
+          previous.map((property) =>
+            property.id === updatedProperty.id
+              ? updatedProperty
+              : property
+          )
+        )
+      }
+
+      if (modalType === 'add-unit') {
+        const newUnit = await apiPost(
+          '/units/',
+          {
+            unit_number: formData.unit_number.trim(),
+            monthly_rent: Number(formData.monthly_rent),
+            property_id: selectedProperty.id,
+          },
+          token
+        )
+
+        setUnits((previous) => [...previous, newUnit])
+      }
+
+      if (modalType === 'edit-unit') {
+        const updatedUnit = await apiPut(
+          `/units/${selectedUnit.id}`,
+          {
+            unit_number: formData.unit_number.trim(),
+            monthly_rent: Number(formData.monthly_rent),
+          },
+          token
+        )
+
+        setUnits((previous) =>
+          previous.map((unit) =>
+            unit.id === updatedUnit.id ? updatedUnit : unit
+          )
+        )
+      }
+
+      setModalType('')
+      setSelectedProperty(null)
+      setSelectedUnit(null)
 
       setFormData({
         name: '',
         location: '',
+        unit_number: '',
+        monthly_rent: '',
       })
-
-      setShowModal(false)
     } catch (err) {
-      setFormError(err.message || 'Failed to add property.')
+      setFormError(err.message || 'Something went wrong. Please try again.')
     } finally {
       setSaving(false)
     }
   }
 
+  // Units table columns
   const columns = [
     {
       key: 'unit_number',
@@ -113,11 +250,12 @@ function Properties() {
     {
       key: 'actions',
       header: 'Actions',
-      render: () => (
+      render: (row) => (
         <button
           type="button"
+          onClick={() => openEditUnit(row)}
           className="text-muted hover:text-primary"
-          aria-label="Edit unit"
+          aria-label={`Edit unit ${row.unit_number}`}
         >
           <Pencil size={17} />
         </button>
@@ -131,6 +269,13 @@ function Properties() {
 
   if (error) {
     return <p className="text-danger">{error}</p>
+  }
+
+  const modalTitles = {
+    'add-property': 'Add Property',
+    'edit-property': 'Edit Property',
+    'add-unit': 'Add Unit',
+    'edit-unit': 'Edit Unit',
   }
 
   return (
@@ -148,7 +293,7 @@ function Properties() {
           </p>
         </div>
 
-        <Button onClick={() => setShowModal(true)}>
+        <Button onClick={openAddProperty}>
           <Plus size={18} />
           Add Property
         </Button>
@@ -201,12 +346,20 @@ function Properties() {
                 </div>
 
                 <div className="flex gap-2">
-                  <Button variant="secondary" size="sm">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => openEditProperty(property)}
+                  >
                     <Pencil size={15} />
                     Edit
                   </Button>
 
-                  <Button variant="secondary" size="sm">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => openAddUnit(property)}
+                  >
                     <Plus size={15} />
                     Add Unit
                   </Button>
@@ -233,22 +386,21 @@ function Properties() {
         })
       )}
 
-      {/* Add Property Modal */}
+      {/* Add/Edit Modal */}
       <Modal
-        open={showModal}
-        onClose={() => {
-          if (!saving) {
-            setShowModal(false)
-            setFormError('')
-          }
-        }}
-        title="Add Property"
-        description="Enter the details of your new property."
+        open={Boolean(modalType)}
+        onClose={closeModal}
+        title={modalTitles[modalType]}
+        description={
+          modalType === 'add-unit' || modalType === 'edit-unit'
+            ? `Property: ${selectedProperty?.name || properties.find((p) => p.id === selectedUnit?.property_id)?.name || ''}`
+            : 'Enter the property details below.'
+        }
         footer={
           <>
             <Button
               variant="secondary"
-              onClick={() => setShowModal(false)}
+              onClick={closeModal}
               disabled={saving}
             >
               Cancel
@@ -256,64 +408,125 @@ function Properties() {
 
             <Button
               type="submit"
-              form="add-property-form"
+              form="property-unit-form"
               disabled={saving}
             >
-              {saving ? 'Saving...' : 'Save Property'}
+              {saving ? 'Saving...' : 'Save Changes'}
             </Button>
           </>
         }
       >
         <form
-          id="add-property-form"
-          onSubmit={handleAddProperty}
+          id="property-unit-form"
+          onSubmit={handleSubmit}
           className="space-y-4"
         >
-          <div>
-            <label
-              htmlFor="name"
-              className="mb-1 block text-sm font-medium"
-            >
-              Property Name
-            </label>
 
-            <input
-              id="name"
-              name="name"
-              type="text"
-              value={formData.name}
-              onChange={handleChange}
-              placeholder="e.g. Sunrise Apartments"
-              required
-              className="h-11 w-full rounded-lg border border-input-border bg-surface px-3 outline-none focus:border-primary"
-            />
-          </div>
+          {/* Property fields */}
+          {(modalType === 'add-property' ||
+            modalType === 'edit-property') && (
+            <>
+              <div>
+                <label
+                  htmlFor="property-name"
+                  className="mb-1 block text-sm font-medium"
+                >
+                  Property Name
+                </label>
 
-          <div>
-            <label
-              htmlFor="location"
-              className="mb-1 block text-sm font-medium"
-            >
-              Location
-            </label>
+                <input
+                  id="property-name"
+                  name="name"
+                  type="text"
+                  minLength={2}
+                  maxLength={100}
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="e.g. Sunrise Apartments"
+                  required
+                  className="h-11 w-full rounded-lg border border-input-border bg-surface px-3 outline-none focus:border-primary"
+                />
+              </div>
 
-            <input
-              id="location"
-              name="location"
-              type="text"
-              value={formData.location}
-              onChange={handleChange}
-              placeholder="e.g. Nairobi, Westlands"
-              required
-              className="h-11 w-full rounded-lg border border-input-border bg-surface px-3 outline-none focus:border-primary"
-            />
-          </div>
+              <div>
+                <label
+                  htmlFor="property-location"
+                  className="mb-1 block text-sm font-medium"
+                >
+                  Location
+                </label>
+
+                <input
+                  id="property-location"
+                  name="location"
+                  type="text"
+                  minLength={2}
+                  maxLength={200}
+                  value={formData.location}
+                  onChange={handleChange}
+                  placeholder="e.g. Nairobi, Westlands"
+                  required
+                  className="h-11 w-full rounded-lg border border-input-border bg-surface px-3 outline-none focus:border-primary"
+                />
+              </div>
+            </>
+          )}
+
+          {/* Unit fields */}
+          {(modalType === 'add-unit' ||
+            modalType === 'edit-unit') && (
+            <>
+              <div>
+                <label
+                  htmlFor="unit-number"
+                  className="mb-1 block text-sm font-medium"
+                >
+                  Unit Number
+                </label>
+
+                <input
+                  id="unit-number"
+                  name="unit_number"
+                  type="text"
+                  maxLength={20}
+                  value={formData.unit_number}
+                  onChange={handleChange}
+                  placeholder="e.g. A101"
+                  required
+                  className="h-11 w-full rounded-lg border border-input-border bg-surface px-3 outline-none focus:border-primary"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="monthly-rent"
+                  className="mb-1 block text-sm font-medium"
+                >
+                  Monthly Rent (KSh)
+                </label>
+
+                <input
+                  id="monthly-rent"
+                  name="monthly_rent"
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={formData.monthly_rent}
+                  onChange={handleChange}
+                  placeholder="e.g. 15000"
+                  required
+                  className="h-11 w-full rounded-lg border border-input-border bg-surface px-3 outline-none focus:border-primary"
+                />
+              </div>
+            </>
+          )}
 
           {formError && (
             <p className="text-sm text-danger">
               {formError}
             </p>
           )}
+
         </form>
       </Modal>
 
