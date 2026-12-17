@@ -5,6 +5,7 @@ import Register from './pages/Register'
 import Payments from './pages/Payments'
 import Properties from './pages/Properties'
 import Tenants from './pages/Tenants'
+import TenantHome from './pages/TenantHome'
 import AppLayout from './layouts/AppLayout'
 import ProtectedRoute from './components/ProtectedRoutes'
 
@@ -21,6 +22,7 @@ function App() {
         <Route element={<AppLayout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/payments" element={<Payments />} />
+          <Route path="/home" element={<TenantHome />} />
           <Route path="/properties" element={<Properties />} />
           <Route path="/tenants" element={<Tenants />} />
         </Route>
