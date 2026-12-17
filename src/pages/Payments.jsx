@@ -8,31 +8,47 @@ import Table from '../components/ui/Table'
 import { apiGet, apiPost } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 
-const initialForm = {
-  tenant: '',
-  amount: '',
-  date: '',
-  method: 'M-Pesa',
-  code: '',
-  month: new Date().toLocaleDateString('en-US', {
-    month: 'long',
-    year: 'numeric',
-  }),
+function currentMonthValue() {
+  const now = new Date()
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
 }
 
-const months = []
+function createInitialForm() {
+  return {
+    tenant: '',
+    amount: '',
+    date: '',
+    method: 'M-Pesa',
+    code: '',
+    month: currentMonthValue(),
+  }
+}
 
-for (let year = 2026; year <= 2028; year++) {
-  for (let month = 0; month < 12; month++) {
-    const date = new Date(year, month, 1)
+function createMonthOptions() {
+  const options = []
+  const now = new Date()
+
+  for (let offset = 0; offset < 24; offset++) {
+    const date = new Date(
+      now.getFullYear(),
+      now.getMonth() + offset,
+      1
+    )
+
+    const year = date.getFullYear()
+    const month = date.getMonth() + 1
 
     const label = date.toLocaleDateString('en-US', {
       month: 'long',
       year: 'numeric',
     })
 
-    months.push({ label, value: label })
+    const value = `${year}-${String(month).padStart(2, '0')}`
+
+    options.push({ label, value })
   }
+
+  return options
 }
 
 function formatDate(value) {
@@ -46,9 +62,10 @@ function formatDate(value) {
 }
 
 function Payments() {
+  const months = createMonthOptions()
   const { token } = useAuth()
 
-  const [form, setForm] = useState(initialForm)
+  const [form, setForm] = useState(createInitialForm)
   const [tenants, setTenants] = useState([])
   const [history, setHistory] = useState([])
   const [loading, setLoading] = useState(true)
@@ -70,20 +87,52 @@ function Payments() {
     }
   }, [token])
 
-  // Fetch real tenants from the backend
+  // Load tenants and automatically refresh when new tenants are added
   useEffect(() => {
     if (!token) return
+
+    let active = true
 
     async function fetchTenants() {
       try {
         const data = await apiGet('/tenants/', token)
-        setTenants(Array.isArray(data) ? data : [])
+
+        if (active) {
+          setTenants(Array.isArray(data) ? data : [])
+        }
       } catch (err) {
-        setError(err.message || 'Could not load tenants')
+        if (active) {
+          setError(err.message || 'Could not load tenants')
+        }
       }
     }
 
+    // Load immediately when Payments opens
     fetchTenants()
+
+    // Check for newly added tenants every 30 seconds
+    const interval = setInterval(fetchTenants, 30000)
+
+    // Refresh when the user returns to this browser tab
+    function handleFocus() {
+      fetchTenants()
+    }
+
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'visible') {
+        fetchTenants()
+      }
+    }
+
+    window.addEventListener('focus', handleFocus)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      active = false
+      clearInterval(interval)
+      window.removeEventListener('focus', handleFocus)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
   }, [token])
 
   // Load history and automatically refresh every 30 seconds
@@ -167,7 +216,7 @@ function Payments() {
       // Immediately fetch the updated history
       await fetchHistory()
 
-      setForm(initialForm)
+      setForm(createInitialForm())
 
       alert('Payment recorded successfully!')
     } catch (err) {
