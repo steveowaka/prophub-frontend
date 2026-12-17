@@ -139,13 +139,19 @@ function Payments() {
   useEffect(() => {
     if (!token) return
 
-    fetchHistory()
+    // Load history after the effect finishes
+    const initialLoad = setTimeout(() => {
+      fetchHistory()
+    }, 0)
 
     const interval = setInterval(() => {
       fetchHistory()
     }, 30000)
 
-    return () => clearInterval(interval)
+    return () => {
+      clearTimeout(initialLoad)
+      clearInterval(interval)
+    }
   }, [token, fetchHistory])
 
   function handleChange(e) {
