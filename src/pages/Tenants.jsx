@@ -187,7 +187,7 @@ function Tenants() {
           />
         </Card>
 
-        {/* On a phone the form shows above the table, on a wide screen beside it */}
+        {}
         {showForm && (
           <div className="order-first xl:order-none">
             <AddTenantForm vacantUnits={vacantUnits} onSave={handleAddTenant} onCancel={() => setShowForm(false)} />
