@@ -30,26 +30,22 @@ function Properties() {
     monthly_rent: '',
   })
 
-  async function loadData() {
-    try {
-      setLoading(true)
-      setError('')
-
-      const [propertyData, unitData] = await Promise.all([
-        apiGet('/properties/', token),
-        apiGet('/units/', token),
-      ])
-
-      setProperties(propertyData)
-      setUnits(unitData)
-    } catch (err) {
-      setError(err.message || 'Failed to load properties.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
   useEffect(() => {
+    async function loadData() {
+      try {
+        const [propertyData, unitData] = await Promise.all([
+          apiGet('/properties/', token),
+          apiGet('/units/', token),
+        ])
+        setProperties(propertyData)
+        setUnits(unitData)
+        setError('')
+      } catch (err) {
+        setError(err.message || 'Failed to load properties.')
+      } finally {
+        setLoading(false)
+      }
+    }
     if (token) {
       loadData()
     }
