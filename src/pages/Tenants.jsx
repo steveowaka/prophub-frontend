@@ -8,6 +8,7 @@ import Button from '../components/ui/Button'
 import Table from '../components/ui/Table'
 import StatusBadge from '../components/ui/StatusBadge'
 import AddTenantForm from '../components/tenants/AddTenantForm'
+import MoveOutModal from '../components/tenants/MoveOutModal'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
