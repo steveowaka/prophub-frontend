@@ -37,3 +37,122 @@ const columns = [
   },
 ]
 
+function Tenants() {
+  const { token } = useAuth()
+
+  const [tenants, setTenants] = useState([])
+  const [vacantUnits, setVacantUnits] = useState([])
+  const [search, setSearch] = useState('')
+  const [showForm, setShowForm] = useState(false)
+  const [error, setError] = useState('')
+  const [reload, setReload] = useState(0) 
+
+    async function loadTenants() {
+      try {
+        const res = await fetch(`${API_URL}/tenants/?search=${encodeURIComponent(search)}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        if (!res.ok) throw new Error('Could not load tenants')
+        setTenants(await res.json())
+      } catch (err) {
+        setError(err.message)
+      }
+    }
+    loadTenants()
+  }, [search, token, reload]}
+
+  useEffect(() => {
+    async function loadVacantUnits() {
+      try {
+        const headers = { Authorization: `Bearer ${token}` }
+        const unitsRes = await fetch(`${API_URL}/units/vacant`, { headers })
+        const propertiesRes = await fetch(`${API_URL}/properties/`, { headers })
+        if (!unitsRes.ok || !propertiesRes.ok) throw new Error('Could not load vacant units')
+
+        const units = await unitsRes.json()
+        const properties = await propertiesRes.json()
+
+        const options = units.map((unit) => {
+          const property = properties.find((p) => p.id === unit.property_id)
+          return {
+            value: String(unit.id),
+            label: `${property.name} · ${unit.unit_number} · KES ${unit.monthly_rent.toLocaleString('en-KE')}`,
+          }
+        })
+        setVacantUnits(options)
+      } catch (err) {
+        setError(err.message)
+      }
+    }
+    loadVacantUnits()
+  }, [token, reload])
+
+  async function handleAddTenant(tenantData) {
+    const res = await fetch(`${API_URL}/tenants/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(tenantData),
+    })
+    const data = await res.json()
+    if (!res.ok) {
+      throw new Error(typeof data.detail === 'string' ? data.detail : 'Please check the details and try again')
+    }
+
+    setShowForm(false)
+    setReload(reload + 1)
+  }
+
+  return (
+    <div>
+      <PageHeader
+        title="Tenants"
+        action={
+          <Button onClick={() => setShowForm(true)} className="cursor-pointer">
+            <Plus size={18} />
+            Add tenant
+          </Button>
+        }
+      />
+
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-lg border border-danger/30 bg-danger/10 px-3.5 py-2.5 text-sm text-danger"
+        >
+          {error}
+        </div>
+      )}
+
+      <div
+        className={`grid grid-cols-[minmax(0,1fr)] items-start gap-6 ${showForm ? 'xl:grid-cols-[minmax(0,1fr)_300px]' : ''}`}
+      >
+        <Card>
+          <div className="p-4">
+            <Input
+              type="search"
+              placeholder="Search by name or unit"
+              aria-label="Search tenants"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <Table
+            columns={columns}
+            rows={tenants}
+            getRowKey={(row) => row.id}
+            emptyMessage={search ? 'No tenants match your search.' : 'No tenants yet. Click "Add tenant" to add one.'}
+          />
+        </Card>
+
+        {/* On a phone the form shows above the table, on a wide screen beside it */}
+        {showForm && (
+          <div className="order-first xl:order-none">
+            <AddTenantForm vacantUnits={vacantUnits} onSave={handleAddTenant} onCancel={() => setShowForm(false)} />
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+export default Tenants
