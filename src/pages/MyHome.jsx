@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useAuth } from '../context/AuthContext'
-import { apiGet } from '../services/api'
+import { apiGet, apiPost } from '../services/api'
 import RentBanner from '../components/tenants/RentBanner'
 import PayRentButton from '../components/tenants/PayRentButton'
 import MoveOutNoticeCard from '../components/tenants/MoveOutNoticeCard'
@@ -11,6 +12,11 @@ function MyHome() {
   const [tenant, setTenant] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [paymentMessage, setPaymentMessage] = useState('')
+
+  // After paying, Paystack sends the tenant back here with ?reference=...
+  const [searchParams, setSearchParams] = useSearchParams()
+  const reference = searchParams.get('reference') || searchParams.get('trxref')
 
   useEffect(() => {
     if (!token) {
@@ -22,6 +28,29 @@ function MyHome() {
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
   }, [token])
+
+  // Ask the backend to check the payment with Paystack and save it
+  useEffect(() => {
+    if (!token || !reference) {
+      return
+    }
+
+    async function confirmPayment() {
+      try {
+        await apiPost('/payments/paystack/verify', { reference }, token)
+        const freshTenant = await apiGet('/tenant/me', token)
+        setTenant(freshTenant)
+        setPaymentMessage('Payment received. Thank you!')
+      } catch (err) {
+        setPaymentMessage(`We could not confirm your payment: ${err.message}`)
+      }
+
+      // Remove ?reference=... from the address bar
+      setSearchParams({}, { replace: true })
+    }
+
+    confirmPayment()
+  }, [token, reference, setSearchParams])
 
   if (loading) {
     return <p className="p-6">Loading your home...</p>
@@ -119,6 +148,12 @@ function MyHome() {
         <p className="mb-4 text-sm text-gray-500">
           {tenant.property_name} · Unit {tenant.unit_number} · Monthly rent KES {amount}
         </p>
+
+        {paymentMessage && (
+          <p className="mb-4 rounded-lg border bg-white p-3 text-sm">
+            {paymentMessage}
+          </p>
+        )}
 
         <RentBanner tenant={tenant} paid={paid} month={month} />
 
