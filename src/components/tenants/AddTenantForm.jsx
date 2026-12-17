@@ -14,6 +14,7 @@ function today() {
 const initialForm = {
   fullName: '',
   phone: '',
+  email: '',
   idNumber: '',
   unitId: '',
   moveInDate: today(),
@@ -38,6 +39,9 @@ function AddTenantForm({ vacantUnits, onSave, onCancel }) {
     }
     if (!/^0[17]\d{8}$/.test(phone)) {
       errors.phone = 'Enter a phone number like 0712 345 678'
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      errors.email = 'Enter the email the tenant will sign up with'
     }
     if (!/^\d{6,10}$/.test(form.idNumber.trim())) {
       errors.idNumber = 'Enter a valid national ID number'
@@ -105,6 +109,17 @@ function AddTenantForm({ vacantUnits, onSave, onCancel }) {
           value={form.phone}
           onChange={handleChange}
           error={fieldErrors.phone}
+        />
+
+        <Input
+          label="Email address"
+          type="email"
+          name="email"
+          placeholder="e.g. jane@example.com"
+          hint="The tenant signs up with this email to see their home and rent"
+          value={form.email}
+          onChange={handleChange}
+          error={fieldErrors.email}
         />
 
         <Input
