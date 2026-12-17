@@ -46,9 +46,10 @@ function Tenants() {
   const [search, setSearch] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [error, setError] = useState('')
-  const [reload, setReload] = useState(0) // add 1 to this to load the lists again
+  const [reload, setReload] = useState(0) 
+  const [movingOut, setMovingOut] = useState(null)
 
-  // Load the tenants. Runs again when the search text changes or after saving.
+  // Load the tenants. 
   useEffect(() => {
     async function loadTenants() {
       try {
@@ -64,7 +65,7 @@ function Tenants() {
     loadTenants()
   }, [search, token, reload])
 
-  // Load the vacant units for the dropdown, e.g. "Sunrise Apartments · A4 · KES 15,000"
+  // Load the vacant units for the dropdown
   useEffect(() => {
     async function loadVacantUnits() {
       try {
@@ -91,7 +92,6 @@ function Tenants() {
     loadVacantUnits()
   }, [token, reload])
 
-  // Called by the Add tenant form when the landlord clicks "Save tenant"
   async function handleAddTenant(tenantData) {
     const res = await fetch(`${API_URL}/tenants/`, {
       method: 'POST',
@@ -106,6 +106,35 @@ function Tenants() {
     setShowForm(false)
     setReload(reload + 1)
   }
+
+  async function handleMoveOut(tenantId, moveOutDate) {
+    const res = await fetch(`${API_URL}/tenants/${tenantId}/move-out`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ move_out_date: moveOutDate }),
+    })
+    const data = await res.json()
+    if (!res.ok) {
+      throw new Error(typeof data.detail === 'string' ? data.detail : 'Could not move out this tenant')
+    }
+
+    setMovingOut(null)
+    setReload(reload + 1)
+  }
+
+  const moveOutColumn = {
+    key: 'move_out',
+    header: '',
+    align: 'right',
+    render: (row) =>
+      row.move_out_date ? (
+        <span className="text-[13px] text-muted">Leaving {formatDate(row.move_out_date)}</span>
+      ) : (
+        <Button variant="link" onClick={() => setMovingOut(row)} className="cursor-pointer">
+          Move out
+        </Button>
+      ),
+  }  
 
   return (
     <div>
