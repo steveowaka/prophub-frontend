@@ -11,6 +11,8 @@ const toneForStatus = {
   Unpaid: 'late',
   Overdue: 'late',
   Pending: 'neutral',
+  'In Progress': 'late',
+  Resolved: 'info',
   Vacant: 'neutral',
 }
 
