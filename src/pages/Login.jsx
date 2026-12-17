@@ -17,7 +17,7 @@ function Login() {
   const [submitting, setSubmitting] = useState(false)
 
   if (!loading && isAuthenticated) {
-    return <Navigate to={user?.role === 'tenant' ? '/tenant-access' : '/'} replace />
+    return <Navigate to={user?.role === 'tenant' ? '/my-home' : '/'} replace />
   }
 
   function validate() {
