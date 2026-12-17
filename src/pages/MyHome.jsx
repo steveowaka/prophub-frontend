@@ -4,6 +4,7 @@ import { apiGet } from '../services/api'
 import RentBanner from '../components/tenants/RentBanner'
 import PayRentButton from '../components/tenants/PayRentButton'
 import MoveOutNoticeCard from '../components/tenants/MoveOutNoticeCard'
+import MaintenanceCard from '../components/tenants/MaintenanceCard'
 
 function MyHome() {
   const { user, token, logout } = useAuth()
@@ -144,12 +145,7 @@ function MyHome() {
             <PayRentButton paid={paid} />
           </div>
 
-          <div className="rounded-xl border bg-white p-5">
-            <h2 className="font-semibold">Maintenance request</h2>
-            <p className="mt-2 text-sm text-gray-500">
-              Your maintenance requests will appear here.
-            </p>
-          </div>
+          <MaintenanceCard />
 
           <MoveOutNoticeCard tenant={tenant} onUpdated={setTenant} />
         </div>
