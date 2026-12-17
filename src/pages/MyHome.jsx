@@ -12,8 +12,6 @@ function MyHome() {
 
   useEffect(() => {
     if (!token) {
-      setError('Please log in to view your tenancy.')
-      setLoading(false)
       return
     }
 
