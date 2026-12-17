@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { apiGet } from '../services/api'
 import RentBanner from '../components/tenants/RentBanner'
 import PayRentButton from '../components/tenants/PayRentButton'
+import MoveOutNoticeCard from '../components/tenants/MoveOutNoticeCard'
 
 function MyHome() {
   const { user, token } = useAuth()
@@ -97,12 +98,7 @@ function MyHome() {
             </p>
           </div>
 
-          <div className="rounded-xl border bg-white p-5">
-            <h2 className="font-semibold">Moving out?</h2>
-            <p className="mt-2 text-sm text-gray-500">
-              Your move-out notice information will appear here.
-            </p>
-          </div>
+          <MoveOutNoticeCard tenant={tenant} onUpdated={setTenant} />
         </div>
       </main>
     </div>

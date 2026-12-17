@@ -27,12 +27,21 @@ function formatPhone(phone) {
 const thisMonth = new Date().toLocaleDateString('en-US', { month: 'long' })
 
 const columns = [
-  { key: 'full_name', header: 'Name',
+  {
+    key: 'full_name',
+    header: 'Name',
     render: (row) => (
-      <div className="flex items-center gap-2">
-        {row.full_name}
+      <div className="flex flex-col items-start gap-1">
+        <span>{row.full_name}</span>
         {row.planned_move_out && !row.move_out_date && (
-          <StatusBadge status={`Moving out ${formatDate(row.planned_move_out)}`} tone="late" />
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={`Moving out ${formatDate(row.planned_move_out)}`} tone="late" />
+            {row.notice_given_on && (
+              <span className="text-xs text-muted">
+                Notice given {formatDate(row.notice_given_on)}
+              </span>
+            )}
+          </div>
         )}
       </div>
     ),
