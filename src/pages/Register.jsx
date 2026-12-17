@@ -8,7 +8,7 @@ import Input from '../components/ui/Input'
 import Button from '../components/ui/Button'
 
 function Register() {
-  const { register, loginWithGoogle, isAuthenticated, loading } = useAuth()
+  const { user, register, loginWithGoogle, isAuthenticated, loading } = useAuth()
 
   const [role, setRole] = useState('landlord')
   const [fullName, setFullName] = useState('')
