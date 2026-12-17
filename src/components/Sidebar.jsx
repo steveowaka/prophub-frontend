@@ -11,7 +11,6 @@ const landlordLinks = [
 ]
 
 const tenantLinks = [
-  { to: '/my-home', label: 'My home', icon: Home },
 ]
 
 function Sidebar({ open, onClose }) {
