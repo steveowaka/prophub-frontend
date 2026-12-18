@@ -13,6 +13,7 @@ function Properties() {
 
   const [properties, setProperties] = useState([])
   const [units, setUnits] = useState([])
+  const [tenants, setTenants] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
@@ -33,12 +34,14 @@ function Properties() {
   useEffect(() => {
     async function loadData() {
       try {
-        const [propertyData, unitData] = await Promise.all([
+        const [propertyData, unitData, tenantData] = await Promise.all([
           apiGet('/properties/', token),
           apiGet('/units/', token),
+          apiGet('/tenants/', token),
         ])
         setProperties(propertyData)
         setUnits(unitData)
+        setTenants(tenantData)
         setError('')
       } catch (err) {
         setError(err.message || 'Failed to load properties.')
@@ -310,13 +313,17 @@ function Properties() {
         </Card>
       ) : (
         properties.map((property) => {
-          const propertyUnits = units
+                   const propertyUnits = units
             .filter((unit) => unit.property_id === property.id)
-            .map((unit) => ({
-              ...unit,
-              tenant: 'Not assigned',
-              status: 'Pending',
-            }))
+            .map((unit) => {
+              const tenant = tenants.find((t) => t.unit_id === unit.id)
+
+              return {
+                ...unit,
+                tenant: tenant ? tenant.full_name : 'Not assigned',
+                status: tenant ? 'Occupied' : 'Vacant',
+              }
+            })
 
           return (
             <Card key={property.id} className="overflow-hidden">

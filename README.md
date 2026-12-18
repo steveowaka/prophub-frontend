@@ -1,16 +1,115 @@
-# React + Vite
+-PropHub Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+-Project Overview
 
-Currently, two official plugins are available:
+PropHub is a property and tenancy management platform designed to simplify property management for landlords and tenants.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+This repository contains the frontend application, which provides the user interface for interacting with the platform. It allows landlords and tenants to access property management, tenant information, payments, and maintenance features.
 
-## React Compiler
+Live Demo
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+-PropHub Live Applicatio(https://prophub-frontend-teal.vercel.app/home)
 
-## Expanding the ESLint configuration
+Features
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+-Authentication
+- User registration and login.
+- Google authentication integration.
+- Protected routes.
+- Role-based access for landlords and tenants.
+
+-Dashboard
+- User dashboards.
+- Role-based navigation.
+- Access to relevant property management features.
+
+Property Management
+- Property management interface.
+- Unit management.
+- Property information.
+
+Tenant Management
+- Tenant information and management.
+- Tenant-related dashboard functionality.
+- Move-out notice management.
+
+-Payment Management
+- Rent payment interface.
+- Payment history.
+- Payment records.
+- Paystack payment integration through the backend.
+
+-Maintenance Management
+- Maintenance request functionality.
+- Maintenance management interface.
+
+-Technologies Used
+
+- React – Building reusable user interface components.
+- JavaScript – Application functionality and logic.
+- Vite – Frontend development and build tool.
+- Tailwind CSS – Styling and responsive layouts.
+- React Router – Application navigation.
+- Lucide React – Icons.
+- Vitest – Frontend testing.
+- React Testing Library – Component testing.
+
+Installation and Setup
+
+Prerequisites:
+- Node.js
+- npm
+- Git
+
+1. Clone the repository:
+
+git clone https://github.com/steveowaka/prophub-frontend.git
+
+2. Navigate to the project directory:
+
+cd prophub-frontend
+
+3. Install dependencies:
+
+npm install
+
+4. Create a .env file in the project root:
+
+
+VITE_API_URL=http://localhost:8000
+
+For the deployed backend
+VITE_API_URL=https://prophub-backend.vercel.app
+
+5. Start the development server:
+
+npm run dev
+
+-Testing
+
+Run the frontend test suite:
+
+npm run test
+
+To run tests once without watch mode:
+
+npx vitest run
+
+Project Structure
+
+The frontend source code is organised inside the `src` directory.
+
+- components – Reusable UI components.
+- context – Shared application state and authentication context.
+- layouts – Application layouts.
+- pages– Application pages and views.
+
+Deployment
+
+The frontend application is deployed using Vercel.
+
+Live Demo: [PropHub Frontend](https://prophub-frontend-teal.vercel.app/home)
+Related Links
+
+- Live Frontend Demo: [Open Application](https://prophub-frontend-teal.vercel.app/home)
+  
